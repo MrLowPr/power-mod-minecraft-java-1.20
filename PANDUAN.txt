@@ -33,6 +33,9 @@ D. COMMAND (perlu OP atau cheat aktif)
    Kekuatan bisa aktif bersamaan.
 
 E. CATATAN
+   - Aura menyelimuti badan selama kekuatan aktif: Reflex biru muda,
+     Archimed ungu, Penghalang Tak Hingga biru tua. Tekan F5 untuk melihat
+     selubungnya; di orang pertama hanya partikel di sekitar kaki.
    - Reflex Power: bayangan hanya muncul saat ada serangan masuk. Tekan F5
      untuk melihatnya.
    - Archimed Power: proyektil yang mengarah ke kamu melambat, diam di tempat

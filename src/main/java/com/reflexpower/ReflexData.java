@@ -49,9 +49,18 @@ public final class ReflexData {
         sync(player);
     }
 
-    /** Beri tahu client (diri sendiri dan pemain di sekitar) supaya efek bayangan tampil. */
+    /** Beri tahu client (diri sendiri dan pemain di sekitar) supaya aura dan bayangan tampil. */
     public static void sync(ServerPlayer player) {
         ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
-                new StatusPacket(player.getId(), reflex(player)));
+                new StatusPacket(player.getId(), powers(player)));
+    }
+
+    /** Kekuatan yang aktif, dikemas dalam satu byte untuk dikirim ke client. */
+    public static byte powers(Player player) {
+        int flags = 0;
+        if (reflex(player)) flags |= StatusPacket.REFLEX;
+        if (archimed(player)) flags |= StatusPacket.ARCHIMED;
+        if (infinity(player)) flags |= StatusPacket.INFINITY;
+        return (byte) flags;
     }
 }
