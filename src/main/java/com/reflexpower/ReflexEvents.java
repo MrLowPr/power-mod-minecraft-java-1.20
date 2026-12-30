@@ -210,7 +210,8 @@ public final class ReflexEvents {
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer viewer) {
             ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer),
-                    new StatusPacket(target.getId(), ReflexData.powers(target)));
+                    new StatusPacket(target.getId(), ReflexData.powers(target),
+                            (byte) ReflexData.auraLevel(target)));
         }
     }
 

@@ -32,6 +32,21 @@ public final class ReflexData {
         return get(player, INFINITY);
     }
 
+    private static final String AURA = "aurapower_level";
+
+    /** Level Aura Penindas: 0 (mati) sampai 3. */
+    public static int auraLevel(Player player) {
+        return player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getInt(AURA);
+    }
+
+    public static void setAuraLevel(ServerPlayer player, int level) {
+        CompoundTag data = player.getPersistentData();
+        CompoundTag persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
+        persisted.putInt(AURA, level);
+        data.put(Player.PERSISTED_NBT_TAG, persisted);
+        sync(player);
+    }
+
     /** Punya kekuatan yang menahan serangan sebelum sampai. */
     public static boolean hasField(Player player) {
         return archimed(player) || infinity(player);
@@ -52,7 +67,7 @@ public final class ReflexData {
     /** Beri tahu client (diri sendiri dan pemain di sekitar) supaya aura dan bayangan tampil. */
     public static void sync(ServerPlayer player) {
         ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
-                new StatusPacket(player.getId(), powers(player)));
+                new StatusPacket(player.getId(), powers(player), (byte) auraLevel(player)));
     }
 
     /** Kekuatan yang aktif, dikemas dalam satu byte untuk dikirim ke client. */

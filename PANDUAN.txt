@@ -30,12 +30,17 @@ D. COMMAND (perlu OP atau cheat aktif)
    Tombol V (bisa diganti di Options > Controls > Reflex Power):
      penghalang tak hingga, pasif. Semua serangan berhenti sebelum
      menyentuh, panah jatuh setelah 3 detik, pemain yang memukul terdorong.
+   /aurapower [off|1|2|3]  atau tombol B (ganti level):
+     Level 1: mob menjauh (radius 8). Level 2: mob menjauh (radius 14).
+     Level 3: mob dalam radius 8 MATI SEKETIKA, termasuk villager dan hewan
+     ternak. Hewan jinak milikmu dan tungganganmu tidak kena.
+     Aura ini tidak membuatmu kebal.
    Kekuatan bisa aktif bersamaan.
 
 E. CATATAN
-   - Aura menyelimuti badan selama kekuatan aktif: Reflex biru muda,
-     Archimed ungu, Penghalang Tak Hingga biru tua. Tekan F5 untuk melihat
-     selubungnya; di orang pertama hanya partikel di sekitar kaki.
+   - Aura gaya anime menyelimuti badan selama kekuatan aktif, dengan gradasi:
+     Reflex putih-sian-biru, Archimed merah muda-magenta-ungu, Penghalang
+     putih-biru-nila, Aura Penindas emas-merah-ungu gelap. Tekan F5.
    - Reflex Power: bayangan hanya muncul saat ada serangan masuk. Tekan F5
      untuk melihatnya.
    - Archimed Power: proyektil yang mengarah ke kamu melambat, diam di tempat

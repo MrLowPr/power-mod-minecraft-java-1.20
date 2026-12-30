@@ -4,9 +4,9 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="reflexpower"
-version="3.1.0"
+version="3.2.0"
 displayName="Reflex Power"
-description="Refleks super cepat: hindari semua serangan. Command: /reflexpower, /archimedpower, tombol V"
+description="Refleks super cepat: hindari semua serangan. Command: /reflexpower, /archimedpower, /aurapower, tombol V dan B"
 
 [[dependencies.reflexpower]]
 modId="forge"

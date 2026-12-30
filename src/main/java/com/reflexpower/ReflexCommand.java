@@ -21,6 +21,7 @@ import java.util.List;
 /**
  * /reflexpower   [on|off]   atau   /reflexpower   <pemain> [on|off]
  * /archimedpower [on|off]   atau   /archimedpower <pemain> [on|off]
+ * /aurapower [off|1|2|3]    atau   /aurapower <pemain> off|1|2|3
  */
 @Mod.EventBusSubscriber(modid = ReflexPowerMod.MODID)
 public final class ReflexCommand {
@@ -30,6 +31,47 @@ public final class ReflexCommand {
     public static void onRegister(RegisterCommandsEvent event) {
         event.getDispatcher().register(command("reflexpower", "§b⚡ Reflex Power", ReflexData.REFLEX));
         event.getDispatcher().register(command("archimedpower", "§d∞ Archimed Power", ReflexData.ARCHIMED));
+        event.getDispatcher().register(auraCommand());
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> auraCommand() {
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("aurapower")
+                .requires(source -> source.hasPermission(2))
+                .executes(ctx -> {
+                    cycleAura(ctx.getSource().getPlayerOrException());
+                    return 1;
+                });
+        var targets = Commands.argument("targets", EntityArgument.players());
+        String[] names = {"off", "1", "2", "3"};
+        for (int i = 0; i < names.length; i++) {
+            int level = i;
+            root.then(Commands.literal(names[i]).executes(ctx -> setAura(self(ctx), level)));
+            targets.then(Commands.literal(names[i]).executes(ctx -> setAura(targets(ctx), level)));
+        }
+        return root.then(targets);
+    }
+
+    private static int setAura(Collection<ServerPlayer> players, int level) {
+        for (ServerPlayer player : players) {
+            ReflexData.setAuraLevel(player, level);
+            String status = switch (level) {
+                case 1 -> "LEVEL 1 (mob menjauh)";
+                case 2 -> "LEVEL 2 (mob menjauh, area luas)";
+                case 3 -> "LEVEL MAKS (mob dekat mati instan)";
+                default -> "NONAKTIF";
+            };
+            player.displayClientMessage(Component.literal("§4☠ Aura Penindas " + status), true);
+        }
+        return players.size();
+    }
+
+    /** Tombol B atau /aurapower: mati -> 1 -> 2 -> 3 -> mati. */
+    public static void cycleAura(ServerPlayer player) {
+        if (!player.hasPermissions(2)) {
+            player.displayClientMessage(Component.literal("§cButuh OP atau cheat aktif"), true);
+            return;
+        }
+        setAura(List.of(player), (ReflexData.auraLevel(player) + 1) % 4);
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> command(String name, String title, String key) {
