@@ -1,0 +1,44 @@
+REFLEX POWER - Minecraft Java 1.20.1, Forge 47.x
+================================================
+
+A. YANG PERLU DIPASANG
+   - JDK 17
+   - Forge MDK 1.20.1 dari https://files.minecraftforge.net  (pilih 1.20.1, tombol "Mdk")
+
+B. CARA BUILD (butuh internet, pertama kali agak lama)
+   1. Ekstrak MDK ke folder baru.
+   2. HAPUS folder "src" bawaan MDK, ganti dengan folder "src" dari paket ini.
+   3. Buka gradle.properties, ubah dua baris ini:
+          mod_id=reflexpower
+          mod_group_id=com.reflexpower
+   4. Buka terminal di folder itu, jalankan:
+          Windows : gradlew.bat build
+          Linux/Mac: ./gradlew build
+   5. Hasil .jar ada di build/libs/.
+      Pakai file yang namanya TIDAK berakhiran "-unobfuscated" atau "-sources".
+
+C. CARA PASANG
+   1. Install Forge 1.20.1.
+   2. Taruh .jar di folder .minecraft/mods.
+   3. Multiplayer: mod wajib ada di server DAN di semua pemain.
+
+D. COMMAND (perlu OP atau cheat aktif)
+   /reflexpower [on|off]                 nyala/mati untuk diri sendiri
+   /reflexpower NamaPemain [on|off]
+   /archimedpower [on|off]
+   /archimedpower NamaPemain [on|off]
+   Dua kekuatan bisa aktif bersamaan.
+
+E. CATATAN
+   - Reflex Power: bayangan hanya muncul saat ada serangan masuk. Tekan F5
+     untuk melihatnya.
+   - Archimed Power: proyektil yang mengarah ke kamu melambat, diam di tempat
+     (tidak mengikuti), lalu hilang setelah 1 menit. Trisula dijatuhkan, tidak
+     dihilangkan. Mob musuh mendekat makin lambat. Pukulan pemain lain hanya
+     berhenti dengan riak partikel.
+   - Saat /archimedpower dimatikan, panah jatuh, bola api dan lainnya hilang.
+   - /kill juga tidak mempan. Matikan dulu kekuatannya.
+   - Jatuh ke void: dipindahkan kembali ke pijakan terakhir.
+
+F. KALAU BUILD ERROR
+   Salin pesan error-nya (baris yang ada "error:") dan kirim ke saya.

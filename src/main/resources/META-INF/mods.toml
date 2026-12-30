@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="reflexpower"
+version="2.0.0"
+displayName="Reflex Power"
+description="Refleks super cepat: hindari semua serangan. Command: /reflexpower dan /archimedpower"
+
+[[dependencies.reflexpower]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.reflexpower]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"

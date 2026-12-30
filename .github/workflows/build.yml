@@ -1,0 +1,41 @@
+name: Build mod
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Siapkan Forge MDK dan kode mod
+        run: |
+          V=1.20.1-47.4.0
+          curl -fsSL -o /tmp/mdk.zip "https://maven.minecraftforge.net/net/minecraftforge/forge/$V/forge-$V-mdk.zip"
+          unzip -q /tmp/mdk.zip -d build-mod
+          rm -rf build-mod/src
+          cp -r src build-mod/src
+          sed -i 's/^mod_id=.*/mod_id=reflexpower/; s/^mod_group_id=.*/mod_group_id=com.reflexpower/; s/^mod_version=.*/mod_version=2.0.0/' build-mod/gradle.properties
+
+      - name: Build
+        working-directory: build-mod
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Ambil file jar
+        run: |
+          mkdir out
+          find build-mod/build/libs -name '*.jar' ! -name '*-sources.jar' ! -name '*-unobfuscated.jar' -exec cp {} out/ \;
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reflexpower-jar
+          path: out/*.jar
+          if-no-files-found: error
