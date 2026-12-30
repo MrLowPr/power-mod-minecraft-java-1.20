@@ -12,6 +12,6 @@ Mod Minecraft Java 1.20.1 (Forge 47.x): Reflex Power dan Archimed Power.
 Selama kekuatan aktif, badan diselimuti aura bergradasi. Tekan F5 untuk melihatnya.
 
 ## Download .jar
-Buka tab **Actions**, pilih build terbaru yang bercentang hijau, lalu unduh `reflexpower-jar` di bagian Artifacts.
+Ambil dari [halaman rilis](https://github.com/MrLowPr/power-mod-minecraft-java-1.20/releases/tag/unduhan): klik file yang berakhiran `.jar`, lalu taruh di folder `mods`. Butuh Minecraft **1.20.1** dengan **Forge 47**.
 
 Panduan lengkap ada di `PANDUAN.txt`.

@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
 
@@ -33,6 +35,31 @@ jobs:
         run: |
           mkdir out
           find build-mod/build/libs -name '*.jar' ! -name '*-sources.jar' ! -name '*-unobfuscated.jar' -exec cp {} out/ \;
+
+      - name: Uji muat mod di server Forge
+        run: |
+          V=1.20.1-47.4.0
+          curl -fsSL -o /tmp/installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/$V/forge-$V-installer.jar"
+          mkdir test-server && cd test-server
+          java -jar /tmp/installer.jar --installServer > install.log 2>&1 || { tail -40 install.log; exit 1; }
+          mkdir mods && cp ../out/*.jar mods/
+          # Forge memuat mod dulu, baru server berhenti karena EULA tidak disetujui.
+          timeout 300 bash run.sh nogui > run.log 2>&1 || true
+          cat run.log
+          echo "--- baris tentang mod ---"
+          grep -i reflexpower logs/debug.log | head -15
+          grep -q "agree to the EULA" run.log
+          ! grep -E "Missing or unsupported mandatory|ModLoadingException|LoadingFailedException|has failed to load|Failed to complete lifecycle|Crash report" run.log logs/debug.log
+
+      - name: Buat link download .jar langsung
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete unduhan --cleanup-tag --yes || true
+          gh release create unduhan out/*.jar --target "$GITHUB_SHA" --latest \
+            --title "Reflex Power - download .jar" \
+            --notes "Untuk Minecraft Java 1.20.1 + Forge 47. Unduh file .jar di bawah dan taruh di folder mods."
 
       - uses: actions/upload-artifact@v7
         with:
