@@ -70,6 +70,21 @@ public final class ReflexCommand {
         return players.size();
     }
 
+    /** Dipanggil lewat tombol, bukan command. Tetap hanya untuk OP / cheat aktif. */
+    public static void toggleInfinity(ServerPlayer player) {
+        if (!player.hasPermissions(2)) {
+            player.displayClientMessage(Component.literal("§cButuh OP atau cheat aktif"), true);
+            return;
+        }
+        boolean enabled = !ReflexData.infinity(player);
+        ReflexData.set(player, ReflexData.INFINITY, enabled);
+        if (enabled) {
+            cleanse(player);
+        }
+        player.displayClientMessage(Component.literal(
+                "§9∞ Penghalang Tak Hingga " + (enabled ? "AKTIF" : "NONAKTIF")), true);
+    }
+
     /** Buang api dan efek buruk yang sudah menempel sebelum kekuatan dinyalakan. */
     private static void cleanse(ServerPlayer player) {
         player.clearFire();

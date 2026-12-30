@@ -29,6 +29,7 @@ import java.util.UUID;
 /**
  * Archimed Power: proyektil yang mengarah ke pemain melambat, diam di tempat sebelum menyentuh
  * (tidak mengikuti pemain), lalu hilang setelah 1 menit. Mob musuh mendekat makin lambat.
+ * Penghalang tak hingga memakai cara yang sama, tapi lebih rapat, dan proyektilnya jatuh.
  */
 @Mod.EventBusSubscriber(modid = ReflexPowerMod.MODID)
 public final class ArchimedField {
@@ -39,6 +40,10 @@ public final class ArchimedField {
     private static final double AIM_MARGIN = 2.5;     // seberapa dekat lintasan agar dianggap mengarah
     private static final int LIFETIME = 20 * 60;      // 1 menit (dalam tick)
     private static final String TAG = "reflexpower_held";
+    private static final double INFINITY_BARRIER = 1.3;    // lebih dekat ke badan
+    private static final double INFINITY_CLOSE_RATE = 0.45; // berhenti hampir seketika
+    private static final double INFINITY_MOB_KEEP = 0.75;
+    private static final int INFINITY_HOLD = 20 * 3;       // 3 detik, lalu jatuh
     private static final double MOB_KEEP = 0.92;      // mob menyisakan 92% jarak per tick
     private static final double MAX_STEP = 1.2;       // kecepatan maksimum saat melambat (blok per tick)
     private static final int MAX_HELD = 48;           // per pemain, supaya tidak lag
@@ -50,6 +55,8 @@ public final class ArchimedField {
         final Vec3 anchor;       // posisi pemain saat proyektil tertangkap, tidak ikut bergerak
         final Vec3 heading;      // arah terbang proyektil
         final long expiresAt;
+        final boolean infinity;  // ditahan oleh penghalang tak hingga
+        final double barrier;
         Vec3 rest;               // titik diam, null selama masih melambat
 
         Held(Projectile projectile, ServerPlayer player) {
@@ -59,9 +66,11 @@ public final class ArchimedField {
             this.anchor = center(player);
             Vec3 toAnchor = anchor.subtract(projectile.position());
             this.heading = toAnchor.lengthSqr() < 1.0E-8 ? player.getLookAngle().scale(-1) : toAnchor.normalize();
-            this.expiresAt = player.serverLevel().getGameTime() + LIFETIME;
-            if (toAnchor.length() <= BARRIER) {
-                this.rest = anchor.subtract(heading.scale(BARRIER));
+            this.infinity = ReflexData.infinity(player);
+            this.barrier = infinity ? INFINITY_BARRIER : BARRIER;
+            this.expiresAt = player.serverLevel().getGameTime() + (infinity ? INFINITY_HOLD : LIFETIME);
+            if (toAnchor.length() <= barrier) {
+                this.rest = anchor.subtract(heading.scale(barrier));
             }
         }
     }
@@ -78,7 +87,7 @@ public final class ArchimedField {
 
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) continue;
-            if (ReflexData.archimed(player)) {
+            if (ReflexData.hasField(player)) {
                 catchProjectiles(level, player);
                 holdMobs(level, player);
             } else {
@@ -160,11 +169,11 @@ public final class ArchimedField {
         Projectile projectile = held.projectile;
         projectile.setNoGravity(true);
         if (held.rest == null) {
-            double gap = projectile.position().distanceTo(held.anchor) - BARRIER;
+            double gap = projectile.position().distanceTo(held.anchor) - held.barrier;
             if (gap <= 0.05) {
                 held.rest = projectile.position();
             } else {
-                projectile.setDeltaMovement(held.heading.scale(Math.min(gap * CLOSE_RATE, MAX_STEP)));
+                projectile.setDeltaMovement(held.heading.scale(Math.min(gap * (held.infinity ? INFINITY_CLOSE_RATE : CLOSE_RATE), MAX_STEP)));
             }
         }
         if (held.rest != null) {
@@ -186,7 +195,7 @@ public final class ArchimedField {
             }
             if (projectile.level() != level) continue;
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(held.target);
-            if (player == null || !ReflexData.archimed(player)) {
+            if (player == null || !ReflexData.hasField(player)) {
                 release(held, player);
                 iterator.remove();
                 continue;
@@ -207,7 +216,7 @@ public final class ArchimedField {
     /** Waktu habis: proyektil hilang. Trisula dijatuhkan saja supaya senjata pemain lain tidak musnah. */
     private static void expire(Held held, ServerPlayer player) {
         Projectile projectile = held.projectile;
-        if (projectile instanceof ThrownTrident) {
+        if (held.infinity || projectile instanceof ThrownTrident) {
             release(held, player);
             return;
         }
@@ -273,7 +282,8 @@ public final class ArchimedField {
             double distance = offset.length();
             double barrier = mob.getBbWidth() + 1.6;
             double last = previous.getOrDefault(mob.getUUID(), distance);
-            double allowed = barrier + Math.max(0, last - barrier) * MOB_KEEP;
+            double keep = ReflexData.infinity(player) ? INFINITY_MOB_KEEP : MOB_KEEP;
+            double allowed = barrier + Math.max(0, last - barrier) * keep;
 
             if (distance < allowed) {
                 Vec3 direction = distance < 1.0E-4 ? player.getLookAngle() : offset.scale(1 / distance);

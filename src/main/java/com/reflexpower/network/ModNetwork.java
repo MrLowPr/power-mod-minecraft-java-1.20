@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ReflexPowerMod.MODID, "main"),
@@ -25,6 +25,11 @@ public final class ModNetwork {
                 .encoder(StatusPacket::encode)
                 .decoder(StatusPacket::decode)
                 .consumerMainThread(StatusPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(TogglePacket.class, 2, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(TogglePacket::encode)
+                .decoder(TogglePacket::decode)
+                .consumerMainThread(TogglePacket::handle)
                 .add();
     }
 }

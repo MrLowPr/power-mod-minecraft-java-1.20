@@ -27,7 +27,10 @@ D. COMMAND (perlu OP atau cheat aktif)
    /reflexpower NamaPemain [on|off]
    /archimedpower [on|off]
    /archimedpower NamaPemain [on|off]
-   Dua kekuatan bisa aktif bersamaan.
+   Tombol V (bisa diganti di Options > Controls > Reflex Power):
+     penghalang tak hingga, pasif. Semua serangan berhenti sebelum
+     menyentuh, panah jatuh setelah 3 detik, pemain yang memukul terdorong.
+   Kekuatan bisa aktif bersamaan.
 
 E. CATATAN
    - Reflex Power: bayangan hanya muncul saat ada serangan masuk. Tekan F5

@@ -11,6 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 public final class ReflexData {
     public static final String REFLEX = "reflexpower_active";
     public static final String ARCHIMED = "archimedpower_active";
+    public static final String INFINITY = "infinity_active";
 
     private ReflexData() {}
 
@@ -26,8 +27,18 @@ public final class ReflexData {
         return get(player, ARCHIMED);
     }
 
+    /** Pasif penghalang tak hingga (tombol V). */
+    public static boolean infinity(Player player) {
+        return get(player, INFINITY);
+    }
+
+    /** Punya kekuatan yang menahan serangan sebelum sampai. */
+    public static boolean hasField(Player player) {
+        return archimed(player) || infinity(player);
+    }
+
     public static boolean isProtected(Player player) {
-        return reflex(player) || archimed(player);
+        return reflex(player) || hasField(player);
     }
 
     public static void set(ServerPlayer player, String key, boolean value) {

@@ -21,7 +21,7 @@ jobs:
           unzip -q /tmp/mdk.zip -d build-mod
           rm -rf build-mod/src
           cp -r src build-mod/src
-          sed -i 's/^mod_id=.*/mod_id=reflexpower/; s/^mod_group_id=.*/mod_group_id=com.reflexpower/; s/^mod_version=.*/mod_version=2.0.0/' build-mod/gradle.properties
+          sed -i 's/^mod_id=.*/mod_id=reflexpower/; s/^mod_group_id=.*/mod_group_id=com.reflexpower/; s/^mod_version=.*/mod_version=3.0.0/' build-mod/gradle.properties
 
       - name: Build
         working-directory: build-mod

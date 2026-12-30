@@ -69,6 +69,17 @@ public final class ReflexEvents {
                 || source.is(DamageTypes.FELL_OUT_OF_WORLD)) {
             return;
         }
+        Entity direct = source.getDirectEntity();
+        // Penghalang tak hingga: serangan tidak pernah sampai, jadi tidak perlu menghindar.
+        if (ReflexData.infinity(player)) {
+            if (direct instanceof ServerPlayer other && other != player) {
+                other.knockback(0.6, player.getX() - other.getX(), player.getZ() - other.getZ());
+                other.hurtMarked = true;
+            }
+            Vec3 origin = direct != null ? direct.position() : source.getSourcePosition();
+            if (origin != null) ArchimedField.ripple(player, origin);
+            return;
+        }
         if (source.is(DamageTypes.FALL)) {
             dodge(player, null, DodgePacket.ROLL, 6);
             return;
@@ -114,7 +125,7 @@ public final class ReflexEvents {
         Projectile projectile = event.getProjectile();
         if (player == null || projectile.getOwner() == player) return;
         event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
-        if (ReflexData.archimed(player)) {
+        if (ReflexData.hasField(player)) {
             ArchimedField.hold(projectile, player);
         } else if (!ArchimedField.alreadyDodged(projectile)) {
             dodge(player, projectile.position(), randomType(player), 2);
@@ -218,7 +229,7 @@ public final class ReflexEvents {
     }
 
     static void dodge(ServerPlayer player, Vec3 from, byte type, int cooldown) {
-        if (!ReflexData.reflex(player)) return;
+        if (!ReflexData.reflex(player) || ReflexData.infinity(player)) return;
         ServerLevel level = player.serverLevel();
         long now = level.getServer().getTickCount();
         if (now < NEXT_DODGE.getOrDefault(player.getUUID(), 0L)) return;
